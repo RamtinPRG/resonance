@@ -1,0 +1,5 @@
+//! Resonance: A modular real-time audio processing engine.
+
+pub fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
