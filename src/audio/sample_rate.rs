@@ -1,7 +1,5 @@
 use std::{error::Error, fmt::Display};
 
-use crate::audio::sample_rate::SampleRateError::InvalidSampleRate;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SampleRate(u32);
 
@@ -11,12 +9,16 @@ pub enum SampleRateError {
 }
 
 impl SampleRate {
-    pub fn new(hz: u32) -> Result<Self, SampleRateError> {
-        if hz == 0 {
-            Err(InvalidSampleRate(hz))
-        } else {
-            Ok(Self(hz))
+    fn validate_sample_rate(sample_rate: u32) -> Result<(), SampleRateError> {
+        if sample_rate == 0 {
+            return Err(SampleRateError::InvalidSampleRate(sample_rate));
         }
+        Ok(())
+    }
+
+    pub fn new(hz: u32) -> Result<Self, SampleRateError> {
+        Self::validate_sample_rate(hz)?;
+        Ok(Self(hz))
     }
 
     pub fn hz(&self) -> u32 {
@@ -37,7 +39,7 @@ impl Default for SampleRate {
 impl Display for SampleRateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            InvalidSampleRate(hz) => write!(f, "Sample Rate: {} hz", hz),
+            SampleRateError::InvalidSampleRate(hz) => write!(f, "Sample Rate: {} hz", hz),
         }
     }
 }
