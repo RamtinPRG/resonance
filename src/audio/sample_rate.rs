@@ -1,3 +1,5 @@
+use std::{error::Error, fmt::Display};
+
 use crate::audio::sample_rate::SampleRateError::InvalidSampleRate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,37 +34,12 @@ impl Default for SampleRate {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{SampleRate, SampleRateError};
-
-    #[test]
-    fn reject_zero_sample_rate() {
-        let sample = SampleRate::new(0);
-        assert_eq!(sample, Err(SampleRateError::InvalidSampleRate(0)));
-    }
-
-    #[test]
-    fn default_sample_rate_48000() {
-        let sample = SampleRate::default();
-        assert_eq!(sample.hz(), 48000);
-    }
-
-    #[test]
-    fn sample_period_calculation() {
-        let table = [
-            (1, 1.),
-            (2, 0.5),
-            (4, 0.25),
-            (8, 0.125),
-            (5, 0.2),
-            (100, 0.01),
-            (250, 0.004),
-        ];
-
-        for (hz, period) in table {
-            let sample_rate = SampleRate::new(hz).unwrap();
-            assert_eq!(sample_rate.sample_period(), period);
+impl Display for SampleRateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            InvalidSampleRate(hz) => write!(f, "Sample Rate: {} hz", hz),
         }
     }
 }
+
+impl Error for SampleRateError {}

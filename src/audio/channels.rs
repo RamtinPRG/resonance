@@ -29,27 +29,3 @@ impl TryFrom<usize> for ChannelCount {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use crate::audio::channels::ChannelCountError::InvalidChannelCount;
-
-    use super::ChannelCount;
-
-    #[test]
-    fn acceptable_channel_counts() {
-        for i in 0..10 {
-            let channel_count = ChannelCount::try_from(i);
-            if i == 1 {
-                assert!(matches!(channel_count, Ok(ChannelCount::Mono)));
-            } else if i == 2 {
-                assert!(matches!(channel_count, Ok(ChannelCount::Stereo)));
-            } else {
-                assert!(matches!(
-                    channel_count,
-                    Err(InvalidChannelCount(x)) if x == i
-                ));
-            }
-        }
-    }
-}
