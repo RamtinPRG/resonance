@@ -108,7 +108,7 @@ impl Oscillator {
         Ok(())
     }
 
-    pub fn set_waveform(&mut self, waveform: Waveform) -> Result<(), WaveformError> {
+    pub fn set_waveform(&mut self, waveform: Waveform) -> Result<(), OscillatorError> {
         waveform.validate()?;
         self.waveform = waveform;
         Ok(())
