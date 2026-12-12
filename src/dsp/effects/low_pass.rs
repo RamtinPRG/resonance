@@ -1,6 +1,6 @@
 use crate::audio::{AudioBuffer, ChannelCount, SampleRate};
 use crate::dsp::{AudioProcessor, ProcessError, effects::EffectError};
-use std::f64::consts::{E, TAU};
+use std::f64::consts::TAU;
 
 #[derive(Debug, Clone)]
 pub struct LowPassFilter {
@@ -25,7 +25,7 @@ impl LowPassFilter {
                 cutoff,
                 sample_rate,
                 channels,
-                coefficient: E.powf(-TAU * cutoff / sample_rate.hz() as f64),
+                coefficient: (-TAU * cutoff / sample_rate.hz() as f64).exp(),
                 history: vec![0.; channels.count()],
             })
         }
@@ -40,7 +40,7 @@ impl LowPassFilter {
             Err(EffectError::InvalidCutoff(cutoff))
         } else {
             self.cutoff = cutoff;
-            self.coefficient = E.powf(-TAU * cutoff / self.sample_rate.hz() as f64);
+            self.coefficient = (-TAU * cutoff / self.sample_rate.hz() as f64).exp();
             Ok(())
         }
     }
@@ -61,9 +61,10 @@ impl AudioProcessor for LowPassFilter {
         } else {
             let mut hist_index: usize = 0;
             for sample in buffer.samples_mut() {
-                *sample = ((1. - self.coefficient) * (*sample as f64)
-                    + self.coefficient * self.history[hist_index]) as f32;
-                self.history[hist_index] = *sample as f64;
+                let new = (1. - self.coefficient) * (*sample as f64)
+                    + self.coefficient * self.history[hist_index];
+                self.history[hist_index] = new;
+                *sample = new as f32;
                 hist_index = (hist_index + 1) % self.channels.count();
             }
             Ok(())

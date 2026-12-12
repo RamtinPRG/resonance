@@ -24,23 +24,32 @@ impl Delay {
             Err(EffectError::InvalidDelayLength(delay_frames))
         } else if !feedback.is_finite() || !(-1. < feedback && feedback < 1.) {
             Err(EffectError::InvalidFeedback(feedback))
-        } else if !wet.is_finite() || !(0. <= wet && wet <= 1.) {
+        } else if !wet.is_finite() || !(0. ..=1.).contains(&wet) {
             Err(EffectError::InvalidWetMix(wet))
         } else {
             if let Some(delay_line_len) = delay_frames.checked_mul(channels.count()) {
+                let mut delay_line = vec![0.; 0];
+                if delay_line.try_reserve_exact(delay_line_len).is_err() {
+                    return Err(EffectError::SizeOverflow);
+                }
+                delay_line.resize(delay_line_len, 0.);
                 Ok(Self {
                     delay_frames,
                     channels,
                     sample_rate,
                     feedback,
                     wet,
-                    delay_line: vec![0.; delay_line_len],
+                    delay_line,
                     position: 0,
                 })
             } else {
                 Err(EffectError::SizeOverflow)
             }
         }
+    }
+
+    pub fn delay_frames(&self) -> usize {
+        self.delay_frames
     }
 
     pub fn set_feedback(&mut self, feedback: f32) -> Result<(), EffectError> {
@@ -53,7 +62,7 @@ impl Delay {
     }
 
     pub fn set_wet(&mut self, wet: f32) -> Result<(), EffectError> {
-        if !wet.is_finite() || !(0. <= wet && wet <= 1.) {
+        if !wet.is_finite() || !(0. ..=1.).contains(&wet) {
             Err(EffectError::InvalidWetMix(wet))
         } else {
             self.wet = wet;
@@ -78,7 +87,7 @@ impl AudioProcessor for Delay {
             for sample in buffer.samples_mut() {
                 let delayed = self.delay_line[self.position];
                 self.delay_line[self.position] = *sample + self.feedback * delayed;
-                self.position = (self.position + 1) % (self.delay_frames * self.channels.count());
+                self.position = (self.position + 1) % self.delay_line.len();
                 *sample = (1. - self.wet) * *sample + self.wet * delayed;
             }
             Ok(())
