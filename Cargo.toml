@@ -3,4 +3,13 @@ name = "resonance"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+default = []
+cpal-backend = ["dep:cpal"]
+
 [dependencies]
+cpal = { version = "0.18.2", optional = true }
+
+[[example]]
+name = "play_tone"
+required-features = ["cpal-backend"]

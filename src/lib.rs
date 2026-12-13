@@ -6,3 +6,4 @@ pub fn version() -> &'static str {
 
 pub mod audio;
 pub mod dsp;
+pub mod io;

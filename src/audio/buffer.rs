@@ -7,6 +7,7 @@ pub enum AudioBufferError {
     BufferSizeNotDivisibleByChannelCount,
 }
 
+#[derive(Debug, Clone)]
 pub struct AudioBuffer {
     samples: Vec<Sample>,
     sample_rate: SampleRate,

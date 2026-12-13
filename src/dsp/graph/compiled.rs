@@ -93,4 +93,16 @@ impl AudioGraph {
             buffer.clear();
         }
     }
+
+    pub fn block_frames(&self) -> usize {
+        self.block_frames
+    }
+
+    pub fn channels(&self) -> ChannelCount {
+        self.channels
+    }
+
+    pub fn sample_rate(&self) -> SampleRate {
+        self.sample_rate
+    }
 }
